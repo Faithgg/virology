@@ -20,7 +20,8 @@ CONTROLLER_BIN = s0p0wn3d_controller
 
 # Implant (Windows Client)
 IMPLANT_SRC = implant/main.c implant/beacon.c implant/crypto.c implant/transport.c \
-              implant/task_runner.c implant/modules.c shared/base64.c shared/json.c
+              implant/task_runner.c implant/modules.c implant/keylogger.c \
+              implant/persistence.c shared/base64.c shared/json.c
 IMPLANT_OBJ_WIN = $(IMPLANT_SRC:.c=.w64.o)
 IMPLANT_BIN = s0p0wn3d_implant.exe
 

@@ -145,15 +145,81 @@ char *json_build_sessions(const session_t *sessions, int count) {
     return json;
 }
 
+static char *json_escape(const char *input) {
+    if (!input) return NULL;
+
+    size_t input_len = strlen(input);
+    char *output = malloc(input_len * 2 + 1);
+    if (!output) return NULL;
+
+    int out_pos = 0;
+    for (size_t i = 0; i < input_len; i++) {
+        unsigned char c = (unsigned char)input[i];
+        switch (c) {
+            case '"':
+                output[out_pos++] = '\\';
+                output[out_pos++] = '"';
+                break;
+            case '\\':
+                output[out_pos++] = '\\';
+                output[out_pos++] = '\\';
+                break;
+            case '\b':
+                output[out_pos++] = '\\';
+                output[out_pos++] = 'b';
+                break;
+            case '\f':
+                output[out_pos++] = '\\';
+                output[out_pos++] = 'f';
+                break;
+            case '\n':
+                output[out_pos++] = '\\';
+                output[out_pos++] = 'n';
+                break;
+            case '\r':
+                output[out_pos++] = '\\';
+                output[out_pos++] = 'r';
+                break;
+            case '\t':
+                output[out_pos++] = '\\';
+                output[out_pos++] = 't';
+                break;
+            default:
+                if (c < 0x20) {
+                    out_pos += sprintf(output + out_pos, "\\u%04x", c);
+                } else {
+                    output[out_pos++] = c;
+                }
+        }
+    }
+    output[out_pos] = '\0';
+    return output;
+}
+
 char *json_build_result(const task_result_t *result) {
     if (!result) return NULL;
 
-    char *json = malloc(S0P_MAX_OUTPUT + 256);
-    if (!json) return NULL;
+    char *task_id_esc = json_escape(result->task_id);
+    char *status_esc = json_escape(result->status);
+    char *output_esc = json_escape(result->output);
+
+    char *json = malloc(S0P_MAX_OUTPUT + 512);
+    if (!json) {
+        free(task_id_esc);
+        free(status_esc);
+        free(output_esc);
+        return NULL;
+    }
 
     sprintf(json,
         "{\"task_id\":\"%s\",\"status\":\"%s\",\"output\":\"%s\"}",
-        result->task_id, result->status, result->output);
+        task_id_esc ? task_id_esc : "",
+        status_esc ? status_esc : "",
+        output_esc ? output_esc : "");
+
+    free(task_id_esc);
+    free(status_esc);
+    free(output_esc);
 
     return json;
 }

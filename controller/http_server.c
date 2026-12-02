@@ -288,11 +288,14 @@ static void handle_get_tasks(int fd, const char *session_id) {
 /* POST /results/{session_id} */
 static void handle_submit_results(int fd, const char *session_id,
                                    const http_request_t *req) {
+    printf("[DEBUG] handle_submit_results called for session: %s\n", session_id);
     session_t *session = sessions_get(session_id);
     if (!session) {
+        printf("[DEBUG] Session not found: %s\n", session_id);
         send_404(fd);
         return;
     }
+    printf("[DEBUG] Session found, body_len=%zu\n", req->body_len);
     sessions_touch(session_id);
 
     if (!req->body || req->body_len == 0) {
@@ -310,10 +313,15 @@ static void handle_submit_results(int fd, const char *session_id,
     char *tag_b64 = json_extract_string(body, "tag");
 
     if (!nonce_b64 || !payload_b64 || !tag_b64) {
+        printf("[DEBUG] Missing fields: nonce=%p payload=%p tag=%p\n", nonce_b64, payload_b64, tag_b64);
         send_json(fd, 400, "{\"error\":\"missing fields\"}");
         free(body); free(nonce_b64); free(payload_b64); free(tag_b64);
         return;
     }
+
+    printf("[DEBUG] Received - nonce_b64 len=%zu, payload_b64 len=%zu, tag=%s\n",
+           strlen(nonce_b64), strlen(payload_b64), tag_b64);
+    printf("[DEBUG] payload_b64 start: %.50s\n", payload_b64);
 
     /* Détecter si résultats en clair ou chiffrés */
     uint8_t plaintext[S0P_MAX_OUTPUT];
